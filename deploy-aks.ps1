@@ -46,7 +46,10 @@ param(
     [string]$KubernetesVersion = "1.31",
 
     [Parameter(Mandatory = $false)]
-    [string]$Location = "swedencentral"
+    [string]$Location = "swedencentral",
+
+    [Parameter(Mandatory = $false)]
+    [bool]$EnableUserNodePool = $false
 )
 
 # Default cluster name uses postfix
@@ -100,6 +103,7 @@ $aksOutput = az deployment group create `
     --parameters location=$Location `
     --parameters logAnalyticsWorkspaceId=$env:LOG_WORKSPACE_ID `
     --parameters managedIdentityResourceId=$env:MANAGED_IDENTITY_ID `
+    --parameters enableUserNodePool=$($EnableUserNodePool.ToString().ToLower()) `
     --query "properties.outputs" `
     --output json | ConvertFrom-Json
 
@@ -187,8 +191,12 @@ Write-Host "║              AKS Cluster - Deployment Summary                ║
 Write-Host "╠══════════════════════════════════════════════════════════════╣" -ForegroundColor Cyan
 Write-Host "║ Cluster Name:          $ClusterName" -ForegroundColor Cyan
 Write-Host "║ Kubernetes Version:    $KubernetesVersion" -ForegroundColor Cyan
-Write-Host "║ System Pool:           3 nodes (Standard_DS2_v2, tainted)" -ForegroundColor Cyan
-Write-Host "║ User Pool:             1 node  (Standard_DS2_v2)" -ForegroundColor Cyan
+Write-Host "║ System Pool:           3 nodes (Standard_DS4_v5)" -ForegroundColor Cyan
+if ($EnableUserNodePool) {
+  Write-Host "║ User Pool:             1 node  (Standard_DS4_v5)" -ForegroundColor Cyan
+} else {
+  Write-Host "║ User Pool:             Not deployed" -ForegroundColor Cyan
+}
 Write-Host "║ Network:               Azure CNI Overlay + Cilium" -ForegroundColor Cyan
 Write-Host "║ Workload Identity:     Enabled" -ForegroundColor Cyan
 Write-Host "║ OIDC Issuer:           Enabled" -ForegroundColor Cyan

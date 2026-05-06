@@ -31,8 +31,8 @@ This folder contains a two-step Bicep deployment that provisions all infrastruct
 | SKU | Standard |
 | Node OS | Azure Linux |
 | Network | Azure CNI Overlay + Cilium (network policy + dataplane) |
-| System Pool | 3 × Standard_DS2_v2 (tainted: CriticalAddonsOnly) |
-| User Pool | 1 × Standard_DS2_v2 |
+| System Pool | 3 × Standard_DS4_v5 (tainted: CriticalAddonsOnly when user pool enabled) |
+| User Pool | 1 × Standard_DS4_v5 (optional, disabled by default) |
 | Identity | User-Assigned Managed Identity + Workload Identity |
 | OIDC Issuer | Enabled |
 | Container Insights | Linked to Log Analytics |
@@ -74,7 +74,7 @@ The script will:
 
 The script will:
 1. Verify Step 1 environment variables are loaded
-2. Deploy the AKS cluster with system + user node pools
+2. Deploy the AKS cluster with system pool (+ optional user pool)
 3. Link Prometheus metrics and Grafana to the cluster
 4. Attach the ACR for image pull access
 5. Retrieve kubectl credentials automatically
@@ -98,6 +98,7 @@ The script will:
 | `ResourceGroupName` | Yes | — | Name of the resource group (same as Step 1) |
 | `Postfix` | Yes | — | Short postfix (2-4 chars). Cluster defaults to `myaks<postfix>` |
 | `ClusterName` | No | `myaks<postfix>` | Name of the AKS cluster |
+| `EnableUserNodePool` | No | `true` | Whether to create a separate user node pool |
 | `KubernetesVersion` | No | `1.31` | Kubernetes version to deploy |
 | `Location` | No | `swedencentral` | Azure region for deployment |
 
